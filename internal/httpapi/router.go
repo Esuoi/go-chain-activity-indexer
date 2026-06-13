@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"log"
 	"net/http"
+	"os"
 	"strconv"
 	"time"
 
@@ -23,6 +24,7 @@ func NewRouter(indexer *service.Indexer) http.Handler {
 	mux.HandleFunc("GET /api/v1/wallets/{address}/transactions", router.listTransactions)
 	mux.HandleFunc("GET /api/v1/wallets/{address}/summary", router.summary)
 	mux.HandleFunc("GET /api/v1/transactions/{hash}", router.getTransaction)
+	mux.Handle("GET /", staticDashboard())
 
 	return logging(cors(mux))
 }
@@ -124,4 +126,11 @@ func cors(next http.Handler) http.Handler {
 
 		next.ServeHTTP(w, request)
 	})
+}
+
+func staticDashboard() http.Handler {
+	if _, err := os.Stat("web-static/index.html"); err != nil {
+		return http.NotFoundHandler()
+	}
+	return http.FileServer(http.Dir("web-static"))
 }

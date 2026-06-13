@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Go Chain Activity Indexer</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #05070d;
+        --panel: #0d1324;
+        --text: #eef4ff;
+        --muted: #92a2c7;
+        --line: #263456;
+        --accent: #6df6c7;
+        --accent-2: #8aa8ff;
+        --danger: #ff8f8f;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-width: 320px;
+        min-height: 100vh;
+        background:
+          radial-gradient(circle at 20% 10%, rgb(109 246 199 / 18%), transparent 30%),
+          radial-gradient(circle at 80% 0%, rgb(138 168 255 / 18%), transparent 28%),
+          var(--bg);
+        color: var(--text);
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+
+      .app-shell {
+        width: min(1180px, calc(100% - 32px));
+        margin: 0 auto;
+        padding: 48px 0;
+      }
+
+      .hero {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(320px, 460px);
+        gap: 32px;
+        align-items: end;
+        min-height: 440px;
+      }
+
+      .eyebrow {
+        margin: 0 0 14px;
+        color: var(--accent);
+        font-size: 0.78rem;
+        font-weight: 800;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      .split-headline {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0 16px;
+        margin: 0;
+        font-size: clamp(3rem, 7vw, 6.5rem);
+        line-height: 0.95;
+      }
+
+      .split-headline span {
+        opacity: 0;
+        transform: translateY(24px);
+        animation: word-in 700ms cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+      }
+
+      .lead {
+        max-width: 680px;
+        color: #c9d6f5;
+        font-size: 1.1rem;
+        line-height: 1.7;
+      }
+
+      .spotlight-card {
+        border: 1px solid rgb(138 168 255 / 22%);
+        border-radius: 8px;
+        background:
+          radial-gradient(circle at 50% 0%, rgb(109 246 199 / 12%), transparent 35%),
+          linear-gradient(145deg, rgb(18 26 49 / 88%), rgb(8 13 25 / 92%));
+        box-shadow: 0 24px 80px rgb(0 0 0 / 28%);
+      }
+
+      .sync-panel,
+      .table-card,
+      .architecture-card {
+        padding: 22px;
+      }
+
+      label {
+        display: block;
+        margin-bottom: 10px;
+        color: var(--muted);
+        font-size: 0.9rem;
+        font-weight: 800;
+      }
+
+      .input-row {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 10px;
+      }
+
+      input,
+      button {
+        font: inherit;
+      }
+
+      input {
+        min-width: 0;
+        width: 100%;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #070c17;
+        color: var(--text);
+        padding: 13px 14px;
+      }
+
+      button {
+        border: 0;
+        border-radius: 8px;
+        background: var(--accent);
+        color: #06120f;
+        cursor: pointer;
+        font-weight: 900;
+        padding: 0 18px;
+      }
+
+      .status-line {
+        min-height: 24px;
+        margin: 14px 0 0;
+        color: var(--muted);
+      }
+
+      .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 14px;
+        margin: 24px 0;
+      }
+
+      .stat {
+        display: grid;
+        gap: 8px;
+        padding: 20px;
+      }
+
+      .stat strong {
+        font-size: 1.7rem;
+      }
+
+      .stat span {
+        color: var(--muted);
+      }
+
+      .content-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.3fr) minmax(280px, 0.7fr);
+        gap: 18px;
+      }
+
+      h2 {
+        margin: 0 0 18px;
+        font-size: clamp(1.6rem, 3vw, 2.4rem);
+        line-height: 1.05;
+      }
+
+      .transaction-list {
+        display: grid;
+        gap: 10px;
+      }
+
+      .transaction-row {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 16px;
+        align-items: center;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: rgb(5 7 13 / 42%);
+        padding: 14px;
+      }
+
+      .transaction-row p {
+        margin: 5px 0 0;
+        color: var(--muted);
+      }
+
+      .transaction-row span {
+        border-radius: 999px;
+        padding: 7px 10px;
+        color: var(--accent);
+        background: rgb(109 246 199 / 10%);
+        border: 1px solid rgb(109 246 199 / 25%);
+        font-size: 0.78rem;
+        font-weight: 900;
+        text-transform: uppercase;
+      }
+
+      .transaction-row span[data-direction="out"] {
+        color: var(--danger);
+        background: rgb(255 143 143 / 10%);
+        border-color: rgb(255 143 143 / 26%);
+      }
+
+      .empty-state {
+        border: 1px dashed var(--line);
+        border-radius: 8px;
+        color: var(--muted);
+        padding: 24px;
+      }
+
+      .architecture-card ol {
+        display: grid;
+        gap: 14px;
+        margin: 0;
+        padding-left: 20px;
+        color: #c9d6f5;
+        line-height: 1.6;
+      }
+
+      .shiny-text {
+        background: linear-gradient(90deg, var(--accent), #ffffff, var(--accent-2));
+        background-size: 220% auto;
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        animation: shine 4s linear infinite;
+      }
+
+      @keyframes word-in {
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      @keyframes shine {
+        to {
+          background-position: 220% center;
+        }
+      }
+
+      @media (max-width: 900px) {
+        .hero,
+        .content-grid,
+        .stats-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .hero {
+          min-height: auto;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="app-shell">
+      <section class="hero">
+        <div>
+          <p class="eyebrow"><span class="shiny-text">Go backend + Web3 data indexer</span></p>
+          <h1 class="split-headline" aria-label="Wallet activity, indexed for product teams.">
+            <span style="animation-delay: 0ms">Wallet</span>
+            <span style="animation-delay: 90ms">activity,</span>
+            <span style="animation-delay: 180ms">indexed</span>
+            <span style="animation-delay: 270ms">for</span>
+            <span style="animation-delay: 360ms">product</span>
+            <span style="animation-delay: 450ms">teams.</span>
+          </h1>
+          <p class="lead">
+            A no-build dashboard for the Go Chain Activity Indexer. Sync wallet transfers, inspect
+            normalized blockchain data, and see the backend flow behind crypto products.
+          </p>
+        </div>
+
+        <section class="spotlight-card sync-panel">
+          <form id="sync-form">
+            <label for="wallet">Wallet address</label>
+            <div class="input-row">
+              <input id="wallet" value="0x742d35cc6634c0532925a3b844bc454e4438f44e" />
+              <button id="sync-button" type="submit">Sync</button>
+            </div>
+          </form>
+          <p class="status-line" id="status">Ready to sync mock or Etherscan wallet activity.</p>
+        </section>
+      </section>
+
+      <section class="stats-grid">
+        <div class="spotlight-card stat"><strong id="total">0</strong><span>Indexed transfers</span></div>
+        <div class="spotlight-card stat"><strong id="incoming">0</strong><span>Incoming</span></div>
+        <div class="spotlight-card stat"><strong id="outgoing">0</strong><span>Outgoing</span></div>
+        <div class="spotlight-card stat"><strong id="latest">No indexed activity yet</strong><span>Latest activity</span></div>
+      </section>
+
+      <section class="content-grid">
+        <section class="spotlight-card table-card">
+          <p class="eyebrow">Normalized transactions</p>
+          <h2>Backend data shaped for dashboards.</h2>
+          <div class="transaction-list" id="transactions">
+            <div class="empty-state">Sync a wallet to load mock data or live Etherscan activity.</div>
+          </div>
+        </section>
+
+        <section class="spotlight-card architecture-card">
+          <p class="eyebrow">System flow</p>
+          <h2>Static UI -> Go API -> Provider -> Store</h2>
+          <ol>
+            <li>The UI submits a wallet address to the Go sync endpoint.</li>
+            <li>Go fetches native and token transfers from mock data or Etherscan.</li>
+            <li>The service normalizes hash, block, address, direction, and token fields.</li>
+            <li>The file store upserts transactions and the dashboard reads the summary.</li>
+          </ol>
+        </section>
+      </section>
+    </main>
+
+    <script>
+      const form = document.querySelector("#sync-form");
+      const walletInput = document.querySelector("#wallet");
+      const button = document.querySelector("#sync-button");
+      const statusLine = document.querySelector("#status");
+      const transactionsEl = document.querySelector("#transactions");
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const wallet = walletInput.value.trim();
+        button.disabled = true;
+        button.textContent = "Syncing";
+        statusLine.textContent = "Syncing wallet activity...";
+
+        try {
+          const result = await request("/api/v1/sync", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ address: wallet, chain: "ethereum", limit: 10 })
+          });
+          const summary = await request(`/api/v1/wallets/${result.address}/summary?chain=${result.chain}`);
+          const transactions = await request(`/api/v1/wallets/${result.address}/transactions?chain=${result.chain}&limit=20`);
+
+          renderSummary(summary);
+          renderTransactions(transactions);
+          statusLine.textContent = `Synced ${result.stored} transfers from ${result.chain}.`;
+        } catch (error) {
+          statusLine.textContent = error.message || "Sync failed.";
+        } finally {
+          button.disabled = false;
+          button.textContent = "Sync";
+        }
+      });
+
+      async function request(path, options) {
+        const response = await fetch(path, options);
+        const payload = await response.json();
+        if (!response.ok) {
+          throw new Error(payload.error || "Request failed");
+        }
+        return payload;
+      }
+
+      function renderSummary(summary) {
+        document.querySelector("#total").textContent = summary.total.toLocaleString();
+        document.querySelector("#incoming").textContent = summary.incoming.toLocaleString();
+        document.querySelector("#outgoing").textContent = summary.outgoing.toLocaleString();
+        document.querySelector("#latest").textContent = summary.lastSeenAt
+          ? new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }).format(new Date(summary.lastSeenAt))
+          : "No indexed activity yet";
+      }
+
+      function renderTransactions(transactions) {
+        if (!transactions.length) {
+          transactionsEl.innerHTML = '<div class="empty-state">No transactions found.</div>';
+          return;
+        }
+
+        transactionsEl.innerHTML = transactions
+          .map((tx) => {
+            const title = shortHash(tx.hash);
+            const label = tx.kind === "token" ? tx.tokenSymbol || "TOKEN" : "Native";
+            return `
+              <article class="transaction-row">
+                <div>
+                  <strong>${title}</strong>
+                  <p>${label} transfer · block ${Number(tx.blockNumber).toLocaleString()}</p>
+                </div>
+                <span data-direction="${tx.direction}">${tx.direction}</span>
+              </article>
+            `;
+          })
+          .join("");
+      }
+
+      function shortHash(hash) {
+        if (hash.length <= 16) return hash;
+        return `${hash.slice(0, 10)}...${hash.slice(-6)}`;
+      }
+    </script>
+  </body>
+</html>
