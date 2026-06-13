@@ -12,6 +12,7 @@ This project demonstrates:
 
 - Go HTTP service design with the standard library
 - API provider integration with timeouts and context propagation
+- React dashboard for wallet sync and transaction inspection
 - Wallet transaction normalization
 - JSONL persistence with idempotent upsert behavior
 - REST endpoints for sync, transaction lookup, and wallet summaries
@@ -27,6 +28,7 @@ internal/service         Wallet sync and query use cases
 internal/provider        Etherscan-compatible provider and mock provider
 internal/store           JSONL file store with idempotent upsert
 internal/domain          Core transaction models
+web/                     React dashboard inspired by React Bits UI patterns
 docs/API.md              Example requests
 ```
 
@@ -50,6 +52,24 @@ Read the wallet summary:
 
 ```bash
 curl 'http://localhost:8080/api/v1/wallets/0x742d35cc6634c0532925a3b844bc454e4438f44e/summary?chain=ethereum'
+```
+
+Run the React dashboard:
+
+```bash
+cd web
+npm install
+npm run dev
+```
+
+Open `http://localhost:5173`.
+
+The dashboard uses local React Bits-inspired components: spotlight cards, split headline animation, shiny text, and count-up style stats.
+
+If npm registry DNS is unstable, use:
+
+```bash
+npm install --registry=https://registry.npmmirror.com
 ```
 
 ## Configuration
@@ -88,6 +108,13 @@ Core endpoints:
 go test ./...
 ```
 
+Build the frontend:
+
+```bash
+cd web
+npm run build
+```
+
 ## Docker
 
 ```bash
@@ -104,6 +131,7 @@ docker run --rm -p 8080:8080 go-chain-activity-indexer
 - Add Prometheus metrics
 - Add OpenAPI spec
 - Add Docker Compose with Postgres
+- Serve the built React app from the Go server in production mode
 
 ## Portfolio Positioning
 

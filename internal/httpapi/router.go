@@ -24,7 +24,7 @@ func NewRouter(indexer *service.Indexer) http.Handler {
 	mux.HandleFunc("GET /api/v1/wallets/{address}/summary", router.summary)
 	mux.HandleFunc("GET /api/v1/transactions/{hash}", router.getTransaction)
 
-	return logging(mux)
+	return logging(cors(mux))
 }
 
 func (r *Router) health(w http.ResponseWriter, request *http.Request) {
@@ -108,5 +108,20 @@ func logging(next http.Handler) http.Handler {
 		startedAt := time.Now()
 		next.ServeHTTP(w, request)
 		log.Printf("%s %s %s", request.Method, request.URL.Path, time.Since(startedAt))
+	})
+}
+
+func cors(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, request *http.Request) {
+		w.Header().Set("Access-Control-Allow-Origin", "*")
+		w.Header().Set("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+		w.Header().Set("Access-Control-Allow-Headers", "Content-Type")
+
+		if request.Method == http.MethodOptions {
+			w.WriteHeader(http.StatusNoContent)
+			return
+		}
+
+		next.ServeHTTP(w, request)
 	})
 }

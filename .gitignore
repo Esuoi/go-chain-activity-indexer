@@ -5,3 +5,5 @@ tmp/
 coverage.out
 bin/
 /indexer
+web/node_modules/
+web/dist/
