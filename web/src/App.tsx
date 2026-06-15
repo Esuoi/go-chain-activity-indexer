@@ -113,7 +113,7 @@ export default function App() {
 
         <SpotlightCard className="architecture-card">
           <p className="eyebrow">System flow</p>
-          <h2>React UI -> Go API -> Provider -> Store</h2>
+          <h2>React UI -&gt; Go API -&gt; Provider -&gt; Store</h2>
           <ol>
             <li>React submits a wallet address to the Go sync endpoint.</li>
             <li>Go fetches native and token transfers from mock data or Etherscan.</li>
